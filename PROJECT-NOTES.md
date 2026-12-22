@@ -1,6 +1,6 @@
 # APIs, PostgreSQL and Docker: project notes
 
-_Last updated: 23 Nov 2026_
+_Last updated: 22 Dec 2026_
 
 ## Project
 **APIs, PostgreSQL and Docker.** Build a small user-directory web service step by step:
@@ -54,5 +54,6 @@ run the whole stack with Docker Compose.
 - 29 Oct 2026: notebook switched to the project kernel; PowerShell tips added to the README.
 - 30 Oct 2026: small updates to `.env.example` and VS Code settings.
 - 15 Nov 2026: project notes created.
-- 16 Nov 2026: presentation deck added: presentation/apis-postgres-docker.pptx (9 slides).
+- 16 Nov 2026: presentation deck added: ~/Projects/pptx/decks/docker.pptx (9 slides).
 - 23 Nov 2026: pytest suite added (33 tests: CRUD API on SQLite, conflict handling, seed script, Docker/Compose config) and `.warden.yml` test_cmd.
+- 22 Dec 2026: changes since the last notes update: Remove per-project slide deck; Portainer stack: never pull the locally built image (Portainer's re-pull failed with 'pull access denied'); Portainer stack file for docker_learn; docker_learn stack file (user_api + postgres_cont, localhost only) — the deck now lives in ~/Projects/pptx/decks/ (path updated).
