@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from psycopg.errors import UniqueViolation
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from service import models, schemas
@@ -62,6 +62,16 @@ def commit_user_change(db: Session) -> None:
 def index() -> dict[str, str]:
     """Return a lightweight service status response."""
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["health"])
+def ready(db: DatabaseSession) -> dict[str, str]:
+    """Readiness: the database answers a trivial query (503 otherwise)."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
+    return {"status": "ready"}
 
 
 @app.get("/users", response_model=list[schemas.UserOut])

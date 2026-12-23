@@ -51,7 +51,7 @@ def post_user(base_url: str, user: dict[str, str]) -> int:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:  # nosec B310: scheme checked in main()
             return response.status
     except urllib.error.HTTPError as exc:
         return exc.code
@@ -63,6 +63,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--url", default="http://localhost:8000")
     args = parser.parse_args()
+    if not args.url.startswith(("http://", "https://")):
+        parser.error("--url must start with http:// or https://")
 
     created = skipped = failed = 0
     for user in make_users(args.count, args.seed):

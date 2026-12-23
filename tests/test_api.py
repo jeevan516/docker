@@ -14,6 +14,30 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_ready_checks_the_database(client):
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
+def test_ready_is_503_when_the_database_fails(client):
+    from sqlalchemy.exc import OperationalError
+
+    from service.database import get_db
+    from service.main import app
+
+    class BrokenSession:
+        def execute(self, *_):
+            raise OperationalError("SELECT 1", {}, Exception("down"))
+
+    app.dependency_overrides[get_db] = lambda: BrokenSession()
+    try:
+        response = client.get("/ready")
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 503
+
+
 def test_users_table_created_at_startup():
     columns = {c["name"] for c in inspect(engine).get_columns("users")}
     assert columns == {"id", "name", "email"}
@@ -112,4 +136,4 @@ def test_non_integer_id_is_422(client):
 
 def test_openapi_lists_routes(client):
     paths = client.get("/openapi.json").json()["paths"]
-    assert set(paths) == {"/", "/users", "/users/{user_id}"}
+    assert set(paths) == {"/", "/ready", "/users", "/users/{user_id}"}
