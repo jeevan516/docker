@@ -1,6 +1,5 @@
 import importlib.util
 import sys
-
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,3 +49,11 @@ def test_main_reports_failures(monkeypatch, capsys):
     captured = capsys.readouterr()
     assert "failed 2" in captured.out
     assert "Failed (500)" in captured.err
+
+
+def test_main_rejects_non_http_urls(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(sys, "argv", ["seed_users.py", "--url", "file:///etc/passwd"])
+    with pytest.raises(SystemExit):
+        seed_users.main()

@@ -2,10 +2,9 @@
 
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
-
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,6 +15,7 @@ def test_dockerfile_installs_locked_deps_and_runs_service():
     assert "COPY service ./service" in dockerfile
     assert "EXPOSE 8000" in dockerfile
     assert '"service.main:app"' in dockerfile
+    assert "USER app" in dockerfile
 
 
 def test_dockerignore_ships_only_service_and_lockfiles():
@@ -37,7 +37,7 @@ def test_compose_config_is_valid():
     docker = shutil.which("docker")
     if docker is None:
         pytest.skip("docker CLI is not installed")
-    if subprocess.run([docker, "compose", "version"], capture_output=True).returncode != 0:
+    if subprocess.run([docker, "compose", "version"], capture_output=True, check=False).returncode != 0:
         pytest.skip("docker compose plugin is not available")
     result = subprocess.run(
         [docker, "compose", "--env-file", ".env.example", "-f", "docker-compose.yaml", "config", "--format", "json"],
@@ -45,6 +45,7 @@ def test_compose_config_is_valid():
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     import json
